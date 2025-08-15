@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apresentação: Arquitetura de Software</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .code-block {
+            background-color: #1a202c; /* gray-900 */
+            color: #e2e8f0; /* gray-300 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem;
+            margin-top: 0.75rem;
+        }
+        .code-block .comment { color: #667eea; } /* indigo-400 */
+        .code-block .keyword { color: #ed8936; } /* orange-400 */
+        .code-block .class-name { color: #48bb78; } /* green-400 */
+        .code-block .annotation { color: #f6ad55; } /* yellow-500 */
+        .code-block .string { color: #a0aec0; } /* gray-500 */
+
+        /* Estilos para o diagrama interativo */
+        #interactive-diagram .layer {
+            cursor: pointer;
+            transition: opacity 0.2s ease-in-out, filter 0.2s ease-in-out;
+        }
+        #interactive-diagram .layer:hover {
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+        }
+        #interactive-diagram .group:hover .layer:not(:hover) {
+            opacity: 0.3;
+        }
+        #description-box {
+            transition: opacity 0.2s ease-in-out;
+        }
+        .svg-text {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 12px;
+            fill: #374151;
+            pointer-events: none;
+        }
+        .svg-text-light {
+             fill: #fff;
+        }
+        
+        .flow-arrow {
+            stroke-dasharray: 8;
+            animation: flow 1s linear infinite;
+        }
+        @keyframes flow {
+            from { stroke-dashoffset: 16; }
+            to { stroke-dashoffset: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-gray-800 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <h1 class="text-3xl font-bold">🏗️ Arquitetura de Software: Conceitos e Aplicações Práticas</h1>
+            <p class="text-lg mt-1 text-gray-300">Um guia para construir sistemas robustos, testáveis e fáceis de manter.</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8">
+
+        <!-- Seção 1: O Problema -->
+        <section id="problema" class="mb-12">
+            <h2 class="text-3xl font-bold mb-4 border-b-4 border-red-500 pb-2">1. O Problema: O "Grande Emaranhado de Lama"</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <p class="mb-4">Muitos projetos, com o tempo, acabam se tornando um "emaranhado" (Big Ball of Mud), onde:</p>
+                <ul class="list-disc list-inside space-y-3">
+                    <li><strong class="text-red-600">Tudo está conectado com tudo:</strong> A lógica de negócio está misturada com acesso a dados, UI e integrações.</li>
+                    <li><strong class="text-red-600">Mudar é difícil e arriscado:</strong> Alterar uma pequena parte do sistema pode quebrar outra inesperadamente.</li>
+                    <li><strong class="text-red-600">Testar é um pesadelo:</strong> É impossível testar a regra de negócio sem precisar "levantar" o banco de dados, o servidor web, etc.</li>
+                    <li><strong class="text-red-600">A tecnologia nos aprisiona:</strong> Trocar de banco de dados ou framework exige reescrever a aplicação inteira.</li>
+                </ul>
+                <p class="mt-4 font-semibold text-gray-700">O objetivo de uma boa arquitetura é exatamente evitar isso.</p>
+            </div>
+        </section>
+
+        <!-- Seção 2: A Solução com Diagrama Interativo -->
+        <section id="solucao" class="mb-12">
+            <h2 class="text-3xl font-bold mb-4 border-b-4 border-blue-500 pb-2">2. A Solução: Arquitetura Hexagonal (Ports & Adapters)</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <p class="mb-4">Este padrão nos ajuda a organizar o código de forma limpa e desacoplada. Passe o mouse sobre o diagrama para ver a descrição de cada componente.</p>
+                <div class="bg-gray-50 p-4 rounded-lg my-6 flex flex-col xl:flex-row items-center justify-center gap-6">
+                    <!-- Diagrama SVG Interativo -->
+                    <div class="flex-shrink-0">
+                        <svg id="interactive-diagram" width="800" height="550" viewBox="0 0 800 550">
+                            <defs>
+                                <linearGradient id="grad-core-1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#60A5FA;stop-opacity:1" /><stop offset="100%" style="stop-color:#3B82F6;stop-opacity:1" /></linearGradient>
+                                <linearGradient id="grad-core-2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#3B82F6;stop-opacity:1" /><stop offset="100%" style="stop-color:#1D4ED8;stop-opacity:1" /></linearGradient>
+                                <linearGradient id="grad-core-3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#1D4ED8;stop-opacity:1" /><stop offset="100%" style="stop-color:#1E3A8A;stop-opacity:1" /></linearGradient>
+                                <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="2" dy="2" result="offsetblur"/><feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5563" /></marker>
+                            </defs>
+                            <g class="group" style="filter:url(#shadow)">
+                                <g class="layer" data-title="Application Services (Use Cases)" data-description="A camada mais externa do Core. Orquestra os casos de uso da aplicação (ex: 'Criar Pedido'). Não contém regras de negócio, mas coordena os Domain Services e Entidades para executar a tarefa. É o único ponto de entrada para o domínio."><polygon points="400,50 650,200 650,400 400,500 150,400 150,200" fill="url(#grad-core-1)" /><text x="400" y="90" text-anchor="middle" class="svg-text svg-text-light">Application Services</text></g>
+                                <g class="layer" data-title="Domain Services" data-description="Contém a lógica de negócio que não pertence a uma única entidade. Orquestra interações complexas entre múltiplas entidades e agregados (ex: calcular o frete de um pedido, que envolve o Pedido, o Cliente e o Estoque)."><polygon points="400,110 575,220 575,380 400,440 225,380 225,220" fill="url(#grad-core-2)" /><text x="400" y="150" text-anchor="middle" class="svg-text svg-text-light">Domain Services</text></g>
+                                <g class="layer" data-title="Entities & Value Objects" data-description="O coração do domínio. Entidades são objetos com identidade (ex: um Cliente com ID único). Value Objects são objetos definidos por seus atributos (ex: um Endereço). Eles contêm as regras de negócio mais fundamentais."><polygon points="400,170 500,230 500,350 400,380 300,350 300,230" fill="url(#grad-core-3)" /><text x="400" y="260" text-anchor="middle" class="svg-text svg-text-light">Entities &</text><text x="400" y="280" text-anchor="middle" class="svg-text svg-text-light">Value Objects</text><text x="400" y="310" text-anchor="middle" class="svg-text svg-text-light" font-style="italic" font-size="11" opacity="0.8">(Regra de Negócio)</text></g>
+                            </g>
+                            <g class="group">
+                                <g class="layer" data-title="Atores Externos" data-description="Usuários, testes automatizados ou outros sistemas que iniciam uma ação na aplicação."><rect x="10" y="225" width="80" height="100" rx="8" fill="#EDE9FE" stroke="#A78BFA" stroke-width="1.5" style="filter:url(#shadow)" /><text x="50" y="265" text-anchor="middle" class="svg-text">Usuários</text><text x="50" y="285" text-anchor="middle" class="svg-text">Sistemas</text></g>
+                                <g class="layer" data-title="Driving Adapter (HTTP Controller)" data-description="Um Controller REST que recebe requisições HTTP, valida e converte os dados (DTOs) e chama a Porta de Entrada correspondente no Application Service."><rect x="110" y="150" width="100" height="50" rx="8" fill="#FEF3C7" stroke="#FBBF24" stroke-width="1.5" style="filter:url(#shadow)" /><text x="160" y="178" text-anchor="middle" class="svg-text">HTTP Controller</text></g>
+                                <g class="layer" data-title="Driving Adapter (Event Consumer)" data-description="Um consumidor de eventos (ex: Kafka, RabbitMQ) que ouve mensagens, converte o payload e chama a Porta de Entrada."><rect x="110" y="350" width="100" height="50" rx="8" fill="#FEF3C7" stroke="#FBBF24" stroke-width="1.5" style="filter:url(#shadow)" /><text x="160" y="378" text-anchor="middle" class="svg-text">Event Consumer</text></g>
+                                <g class="layer" data-title="Porta de Entrada (Input Port)" data-description="Uma interface implementada por um Application Service. Define um contrato claro para um caso de uso, desacoplando o domínio dos detalhes do adapter."><circle cx="235" cy="275" r="18" fill="#A7F3D0" stroke="#10B981" stroke-width="1.5" style="filter:url(#shadow)" /><text x="235" y="280" text-anchor="middle" class="svg-text">P</text></g>
+                            </g>
+                             <g class="group">
+                                <g class="layer" data-title="Infraestrutura Externa" data-description="Tecnologias e serviços dos quais a aplicação depende, como bancos de dados, outras APIs, filas de mensagens, etc."><rect x="710" y="100" width="80" height="350" rx="8" fill="#EDE9FE" stroke="#A78BFA" stroke-width="1.5" style="filter:url(#shadow)" /><text x="750" y="150" text-anchor="middle" class="svg-text">Database</text><text x="750" y="275" text-anchor="middle" class="svg-text">3rd Party API</text><text x="750" y="400" text-anchor="middle" class="svg-text">Message Queue</text></g>
+                                <g class="layer" data-title="Driven Adapter (Repository)" data-description="Implementa uma Porta de Saída para persistência de dados. Traduz chamadas do domínio (ex: 'salvarCliente') em operações específicas do banco de dados (ex: SQL, NoSQL)."><rect x="590" y="125" width="100" height="50" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5" style="filter:url(#shadow)" /><text x="640" y="153" text-anchor="middle" class="svg-text">Repository</text></g>
+                                 <g class="layer" data-title="Driven Adapter (API Client)" data-description="Implementa uma Porta de Saída para comunicação com sistemas externos. Encapsula a lógica de chamadas HTTP, tratamento de erros e conversão de dados para uma API de terceiro."><rect x="590" y="250" width="100" height="50" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5" style="filter:url(#shadow)" /><text x="640" y="278" text-anchor="middle" class="svg-text">API Client</text></g>
+                                <g class="layer" data-title="Driven Adapter (Message Publisher)" data-description="Implementa uma Porta de Saída para publicação de eventos. Envia mensagens para uma fila ou tópico, desacoplando a comunicação entre microsserviços."><rect x="590" y="375" width="100" height="50" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5" style="filter:url(#shadow)" /><text x="640" y="403" text-anchor="middle" class="svg-text">Message Publisher</text></g>
+                                <g class="layer" data-title="Porta de Saída (Output Port)" data-description="Uma interface definida pelo domínio que descreve uma necessidade de infraestrutura (ex: 'IClienteRepository'). É implementada por um Driven Adapter."><circle cx="565" cy="275" r="18" fill="#A7F3D0" stroke="#10B981" stroke-width="1.5" style="filter:url(#shadow)" /><text x="565" y="280" text-anchor="middle" class="svg-text">P</text></g>
+                            </g>
+                            <g pointer-events="none">
+                                <path class="flow-arrow" d="M 90 275 L 217 275" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)" fill="none" /><path class="flow-arrow" d="M 253 275 L 270 275" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)" fill="none" /><path class="flow-arrow" d="M 547 275 L 525 275" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)" fill="none" /><path class="flow-arrow" d="M 583 275 L 590 275" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)" fill="none" /><path class="flow-arrow" d="M 690 150 L 710 150" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)" fill="none" /><path class="flow-arrow" d="M 690 275 L 710 275" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)" fill="none" /><path class="flow-arrow" d="M 690 400 L 710 400" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow)" fill="none" />
+                            </g>
+                        </svg>
+                    </div>
+                    <!-- Caixa de Descrição -->
+                    <div id="description-box" class="w-full xl:w-2/5 p-4 bg-white border-2 border-gray-300 rounded-lg shadow-lg opacity-0 min-h-[150px]">
+                        <h3 id="desc-title" class="text-xl font-bold text-gray-800 mb-2">Passe o mouse em um componente</h3>
+                        <p id="desc-text" class="text-gray-600">A descrição do componente selecionado aparecerá aqui.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 3: Potencializando a Arquitetura -->
+        <section id="ferramentas" class="mb-12">
+            <h2 class="text-3xl font-bold mb-4 border-b-4 border-purple-500 pb-2">3. Potencializando a Arquitetura com Ferramentas Modernas</h2>
+            <div class="space-y-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-2xl font-semibold mb-2">Java 17+, Spring Boot 3+ & Lombok</h3>
+                    <p class="mb-4">Essa combinação atua como um acelerador para a implementação de arquiteturas limpas, removendo código repetitivo (boilerplate) e unindo as peças de forma elegante.</p>
+                    <ul class="list-disc list-inside space-y-3">
+                        <li><strong>Records (Java 17+):</strong> Perfeitos para DTOs e Comandos imutáveis, reduzindo drasticamente o código e aumentando a segurança.</li>
+                        <li><strong>Inversão de Controle (IoC) do Spring:</strong> O mecanismo central que faz a arquitetura funcionar. O Spring injeta a implementação (Adapter) onde a interface (Porta) é requerida.</li>
+                        <li><strong>Lombok (`@Value`, `@Builder`, `@RequiredArgsConstructor`):</strong> Ferramentas poderosas para reduzir o boilerplate, permitindo focar na lógica de negócio.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 4: Padronizando na Prática -->
+        <section id="padrao-bradesco" class="mb-12">
+            <h2 class="text-3xl font-bold mb-4 border-b-4 border-yellow-500 pb-2">4. Padronizando na Prática</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                 <p class="mb-4">A seguir, apresentamos um conjunto de padrões e boas práticas essenciais para garantir robustez, segurança e manutenibilidade em um ambiente corporativo.</p>
+                 
+                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                    <!-- Mapeamento Explícito -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Mapeamento Explícito</h3>
+                        <p class="mt-2 text-sm">Nunca exponha entidades JPA (`@Entity`) nas camadas de API. Use Mappers para converter entidades em DTOs (Data Transfer Objects), garantindo que apenas os dados necessários sejam expostos e evitando acoplamento.</p>
+                        <div class="code-block"><pre><code><span class="comment">// Mapper simples para converter Entidade -> DTO</span>
+<span class="annotation">@Component</span>
+<span class="keyword">public class</span> <span class="class-name">ClienteMapper</span> {
+    <span class="keyword">public</span> <span class="class-name">ClienteDTO</span> toDTO(<span class="class-name">Cliente</span> entity) {
+        <span class="keyword">return new</span> <span class="class-name">ClienteDTO</span>(
+            entity.getId(), 
+            entity.getNome()
+        );
+    }
+}</code></pre></div>
+                    </div>
+
+                    <!-- Validação na Fronteira -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Validação na Fronteira</h3>
+                        <p class="mt-2 text-sm">Valide os dados de entrada (`@Valid`) no Controller. Isso protege o domínio de receber dados inválidos e garante que as falhas ocorram o mais cedo possível (fail-fast).</p>
+                        <div class="code-block"><pre><code><span class="comment">// DTO com anotações de validação</span>
+<span class="keyword">public record</span> <span class="class-name">CriarClienteRequest</span>(
+    <span class="annotation">@NotBlank</span> <span class="annotation">@Size</span>(max = 100)
+    <span class="class-name">String</span> nome,
+    <span class="annotation">@NotBlank</span> <span class="annotation">@CPF</span>
+    <span class="class-name">String</span> cpf
+) {}
+
+<span class="comment">// Controller validando o DTO</span>
+<span class="annotation">@PostMapping</span>
+<span class="keyword">public</span> <span class="class-name">ResponseEntity</span>&lt;Void&gt; criar(
+    <span class="annotation">@Valid</span> <span class="annotation">@RequestBody</span> <span class="class-name">CriarClienteRequest</span> req
+) {
+    <span class="comment">// ... lógica do caso de uso</span>
+}</code></pre></div>
+                    </div>
+
+                    <!-- Exceções Centralizadas -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Exceções Centralizadas</h3>
+                        <p class="mt-2 text-sm">Use `@RestControllerAdvice` para capturar exceções e traduzi-las em respostas HTTP padronizadas. Isso evita a exposição de stack traces e melhora a experiência do consumidor da API.</p>
+                        <div class="code-block"><pre><code><span class="annotation">@RestControllerAdvice</span>
+<span class="keyword">public class</span> <span class="class-name">GlobalExceptionHandler</span> {
+    <span class="annotation">@ExceptionHandler</span>(<span class="class-name">RecursoNaoEncontradoException</span>.<span class="keyword">class</span>)
+    <span class="annotation">@ResponseStatus</span>(<span class="class-name">HttpStatus</span>.NOT_FOUND)
+    <span class="keyword">public</span> <span class="class-name">ApiError</span> handleNotFound(<span class="class-name">Exception</span> ex) {
+        <span class="keyword">return new</span> <span class="class-name">ApiError</span>(<span class="string">"Recurso não encontrado"</span>);
+    }
+}</code></pre></div>
+                    </div>
+
+                    <!-- Logging Estruturado -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Logging Estruturado</h3>
+                        <p class="mt-2 text-sm">Utilize MDC (Mapped Diagnostic Context) para adicionar IDs de correlação aos logs. Isso é crucial para rastrear uma requisição através de múltiplos serviços em ferramentas como Splunk.</p>
+                        <div class="code-block"><pre><code><span class="comment">// Em um filtro/interceptor HTTP</span>
+<span class="class-name">String</span> correlationId = <span class="class-name">UUID</span>.randomUUID().toString();
+<span class="class-name">MDC</span>.put(<span class="string">"correlationId"</span>, correlationId);
+
+<span class="comment">// No seu serviço</span>
+log.info(<span class="string">"Processando cliente ID: {}"</span>, clienteId);
+<span class="comment">// O log final incluirá o correlationId</span></code></pre></div>
+                    </div>
+
+                    <!-- Health Checks -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Health Checks</h3>
+                        <p class="mt-2 text-sm">Implemente `HealthIndicators` customizados do Spring Actuator para verificar a saúde das dependências críticas (bancos, APIs externas), fornecendo um diagnóstico preciso do estado da aplicação.</p>
+                        <div class="code-block"><pre><code><span class="annotation">@Component</span>
+<span class="keyword">public class</span> <span class="class-name">ApiExternaHealthIndicator</span> 
+    <span class="keyword">implements</span> <span class="class-name">HealthIndicator</span> {
+    
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> <span class="class-name">Health</span> health() {
+        <span class="keyword">if</span> (isApiOk()) {
+            <span class="keyword">return</span> <span class="class-name">Health</span>.up().build();
+        }
+        <span class="keyword">return</span> <span class="class-name">Health</span>.down().withDetail(
+            <span class="string">"error"</span>, <span class="string">"API externa indisponível"</span>
+        ).build();
+    }
+}</code></pre></div>
+                    </div>
+
+                    <!-- Configuration Properties -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Configuration Properties</h3>
+                        <p class="mt-2 text-sm">Use classes com `@ConfigurationProperties` para agrupar e injetar configurações externas de forma type-safe, em vez de espalhar anotações `@Value` pelo código.</p>
+                        <div class="code-block"><pre><code><span class="comment">// application.yml: app.api-externa.url=...</span>
+<span class="annotation">@ConfigurationProperties</span>(prefix = <span class="string">"app.api-externa"</span>)
+<span class="keyword">public record</span> <span class="class-name">ApiExternaConfig</span>(
+    <span class="class-name">String</span> url,
+    <span class="class-name">Duration</span> timeout
+) {}
+
+<span class="comment">// Injetando a configuração de forma segura</span>
+<span class="annotation">@Service</span>
+<span class="annotation">@RequiredArgsConstructor</span>
+<span class="keyword">public class</span> <span class="class-name">ApiClient</span> {
+    <span class="keyword">private final</span> <span class="class-name">ApiExternaConfig</span> config;
+    <span class="comment">// usa config.url() e config.timeout()</span>
+}</code></pre></div>
+                    </div>
+
+                    <!-- Imutabilidade -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Imutabilidade</h3>
+                        <p class="mt-2 text-sm">Projete seus objetos de domínio e DTOs para serem imutáveis sempre que possível. Use Java Records ou `@Value` do Lombok para garantir que o estado de um objeto não possa ser modificado após sua criação.</p>
+                        <div class="code-block"><pre><code><span class="comment">// Usando Record (Java 17+) - imutável por padrão</span>
+<span class="keyword">public record</span> <span class="class-name">Endereco</span>(
+    <span class="class-name">String</span> cep,
+    <span class="class-name">String</span> logradouro
+) {}
+
+<span class="comment">// Usando Lombok - todos os campos são private final</span>
+<span class="annotation">@Value</span>
+<span class="keyword">public class</span> <span class="class-name">Dinheiro</span> {
+    <span class="class-name">BigDecimal</span> valor;
+    <span class="class-name">Currency</span> moeda;
+}</code></pre></div>
+                    </div>
+
+                    <!-- Circuit Breaker -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Circuit Breaker</h3>
+                        <p class="mt-2 text-sm">Proteja seu sistema de falhas em cascata ao chamar serviços externos. Use uma implementação como Resilience4j para "abrir o circuito" após falhas repetidas, evitando sobrecarregar a dependência.</p>
+                        <div class="code-block"><pre><code><span class="comment">// Requer a dependência do Resilience4j</span>
+<span class="annotation">@Service</span>
+<span class="keyword">public class</span> <span class="class-name">NotificacaoService</span> {
+
+    <span class="annotation">@CircuitBreaker</span>(name = <span class="string">"apiNotificacao"</span>, fallbackMethod = <span class="string">"fallback"</span>)
+    <span class="keyword">public void</span> enviarEmail(<span class="class-name">String</span> email) {
+        <span class="comment">// ... chamada para a API de e-mails</span>
+    }
+
+    <span class="keyword">public void</span> fallback(<span class="class-name">String</span> email, <span class="class-name">Throwable</span> t) {
+        log.error(<span class="string">"Falha ao enviar e-mail: {}"</span>, t.getMessage());
+        <span class="comment">// Lógica alternativa, ex: enfileirar para reenvio</span>
+    }
+}</code></pre></div>
+                    </div>
+
+                    <!-- Idempotência -->
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 flex flex-col">
+                        <h3 class="text-xl font-bold text-yellow-800">Idempotência</h3>
+                        <p class="mt-2 text-sm">Garanta que operações de escrita (POST, PUT) possam ser repetidas sem causar efeitos colaterais indesejados. Use um `Idempotency-Key` no header para rastrear e ignorar requisições duplicadas.</p>
+                        <div class="code-block"><pre><code><span class="annotation">@PostMapping</span>(<span class="string">"/pagamentos"</span>)
+<span class="keyword">public</span> <span class="class-name">ResponseEntity</span>&lt;Void&gt; processarPagamento(
+    <span class="annotation">@RequestHeader</span>(<span class="string">"Idempotency-Key"</span>) <span class="class-name">UUID</span> key,
+    <span class="annotation">@RequestBody</span> <span class="class-name">PagamentoRequest</span> req
+) {
+    <span class="keyword">if</span> (idempotencyService.jaProcessado(key)) {
+        <span class="keyword">return</span> <span class="class-name">ResponseEntity</span>.ok().build();
+    }
+    
+    idempotencyService.marcarComoProcessando(key);
+    <span class="comment">// ... processa o pagamento</span>
+    idempotencyService.marcarComoConcluido(key);
+    
+    <span class="keyword">return</span> <span class="class-name">ResponseEntity</span>.status(<span class="class-name">HttpStatus</span>.CREATED).build();
+}</code></pre></div>
+                    </div>
+                 </div>
+            </div>
+        </section>
+
+        <!-- Seção 5: Conclusão -->
+        <section id="conclusao">
+            <h2 class="text-3xl font-bold mb-4 border-b-4 border-gray-500 pb-2">5. Conclusão</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <p class="text-lg mb-4">Adotar uma arquitetura como a Hexagonal, combinada com padrões de projeto robustos, não é sobre adicionar complexidade, mas sim sobre **gerenciar a complexidade inerente** aos sistemas modernos.</p>
+                <ul class="list-disc list-inside space-y-3 text-lg">
+                    <li><strong class="text-gray-800">Proteja</strong> seu ativo mais valioso: a lógica de negócio.</li>
+                    <li><strong class="text-gray-800">Isole</strong> a lógica da tecnologia, que muda constantemente.</li>
+                    <li><strong class="text-gray-800">Ganhe</strong> agilidade e qualidade com código mais fácil de testar, manter e evoluir.</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-12 py-4">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 - Apresentação de Arquitetura de Software</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const layers = document.querySelectorAll('#interactive-diagram .layer');
+            const descBox = document.getElementById('description-box');
+            const descTitle = document.getElementById('desc-title');
+            const descText = document.getElementById('desc-text');
+            const diagram = document.getElementById('interactive-diagram');
+
+            const defaultTitle = 'Passe o mouse em um componente';
+            const defaultText = 'A descrição do componente selecionado aparecerá aqui.';
+
+            layers.forEach(layer => {
+                layer.addEventListener('mouseover', () => {
+                    descTitle.textContent = layer.getAttribute('data-title');
+                    descText.textContent = layer.getAttribute('data-description');
+                    descBox.style.opacity = '1';
+                });
+            });
+
+            diagram.addEventListener('mouseleave', () => {
+                descTitle.textContent = defaultTitle;
+                descText.textContent = defaultText;
+                descBox.style.opacity = '0';
+            });
+        });
+    </script>
+
+</body>
+</html>
